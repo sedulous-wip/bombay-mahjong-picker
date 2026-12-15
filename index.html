@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bombay Mahjong – What Do We Play?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FCF1DC;--dot:#F0DDB5;--paper:#FFFBF1;--ink:#1C1A16;--muted:#55503F;
+  --green:#1D5E4F;--green2:#12594A;--red:#B02E1A;--gold:#E2A33A;--line:#CFC5AE;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;
+  background:var(--cream);background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.2px);background-size:14px 14px}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+.frame{border:1.5px solid var(--gold);border-radius:14px;padding:18px 18px 22px;position:relative}
+.frame::before{content:'';position:absolute;inset:4px;border:.75px solid var(--red);border-radius:10px;opacity:.5;pointer-events:none}
+.run{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:600;border-bottom:2px solid var(--gold);padding-bottom:6px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;color:var(--green2);font-size:30px;line-height:1.1;margin:14px 0 2px;border-bottom:3px solid var(--gold);padding-bottom:4px;display:inline-block}
+.sub{margin:6px 0 16px;color:var(--muted);font-style:italic}
+.q{margin:14px 0}
+.q h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:17px;color:var(--green);margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-width:120px;font:600 14px Inter,system-ui,sans-serif;padding:10px 10px;border-radius:999px;border:1.5px solid var(--green);background:var(--paper);color:var(--green);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);color:#FFF8E8}
+.seg button:focus-visible,.spin:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.spin{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:200px;margin:20px auto 8px;padding:10px 26px;font:600 18px Fraunces,Georgia,serif;letter-spacing:.01em;color:#FFF8E8;background:var(--red);border:0;border-radius:999px;box-shadow:0 2px 0 #7d1f11;cursor:pointer}
+.spin:active{transform:translateY(2px);box-shadow:0 1px 0 #7d1f11}
+.spin .ico{width:16px;height:20px;flex:0 0 auto}
+.spin:disabled,.again:disabled{opacity:.6;cursor:wait}
+.reel{display:none;justify-content:center;gap:10px;margin:16px 0 4px}
+.reel.on{display:flex}
+.tile{--sc:var(--green);width:31%;max-width:150px;height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 6px;
+  background:#FFFDF6;border:2px solid var(--ink);border-top:10px solid var(--sc);border-radius:10px;box-shadow:0 4px 0 #CDB57E}
+.tile b{display:block;max-width:100%;font:800 17px/1.1 Fraunces,Georgia,serif;color:var(--sc)}
+.tile i{font-style:normal;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.2}
+.tile:nth-child(2){width:44%;max-width:240px}
+.tile:nth-child(1),.tile:nth-child(3){width:26%}
+.tile.tick{animation:tick .09s ease-out}
+.tile.land{animation:land .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tick{from{transform:translateY(-6px)}to{transform:none}}
+@keyframes land{0%{transform:scale(1.12) rotate(-2deg)}100%{transform:none}}
+.pool{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.result{margin-top:18px;background:var(--paper);border:2px solid var(--sc,var(--green));border-radius:10px;overflow:hidden;display:none}
+.result.show{display:block;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+.tab{background:var(--sc);color:var(--tc,#fff);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font:700 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tab .pg{background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:2px 10px;letter-spacing:.02em;text-transform:none}
+.body{padding:12px 14px 14px}
+.game{font-size:13px;color:var(--muted);margin:0}
+.hand{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:26px;line-height:1.15;color:var(--green2);margin:2px 0 8px}
+.hand .num{color:var(--sc);margin-right:6px}
+.desc{margin:0 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12.5px;font-weight:600;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:1px 9px}
+.tag.r{border-color:var(--red);color:var(--red)}
+.find{display:flex;align-items:center;gap:10px;border-top:2px dotted var(--gold);padding-top:10px;font-size:14px}
+.sw{width:18px;height:34px;border-radius:4px 0 0 4px;background:var(--sc);flex:0 0 auto}
+.rules{font-size:13px;color:var(--muted);margin:0;border-top:2px dotted var(--gold);padding-top:10px}
+.seats{margin-top:10px;display:none}
+.seats.show{display:block}
+.seats table{width:100%;border-collapse:collapse;font-size:13.5px}
+.seats th{background:var(--green);color:#FFF8E8;text-align:left;padding:4px 6px;font-weight:600}
+.seats td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.link{background:none;border:0;color:var(--red);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0}
+.again{display:block;margin:12px 0 0 auto;padding:6px 14px;font:600 14px Inter,system-ui,sans-serif;color:var(--green);background:transparent;border:1px solid var(--green);border-radius:999px;cursor:pointer}
+.again:hover{background:var(--green);color:#FFF8E8}
+.again:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+details{margin-top:22px;background:var(--paper);border:1.5px solid var(--green);border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--green);font-size:16px}
+.wt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.wt th{text-align:left;background:var(--green);color:#FFF8E8;padding:4px 6px;font-weight:600}
+.wt td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.wt tr:nth-child(even) td{background:#FFF8E6}
+.wt input{width:58px;font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.wt .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.wt .pct{text-align:right;color:var(--red);font-weight:600;white-space:nowrap}
+.wt tr.off td{opacity:.4}
+.hist{font-size:13px;padding-left:18px;margin:6px 0 0}
+.note{font-size:12.5px;color:var(--muted)}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.foot{margin-top:18px;border-top:2px dotted var(--gold);padding-top:8px;font-size:12.5px;color:var(--green);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="frame">
+  <div class="run"><span>Bombay Mahjong</span><span>Game Picker</span></div>
+  <h1>What do we play?</h1>
+  <p class="sub">Answer two questions, spin, and the booklet tells you the exact hand and where to find it.</p>
+
+  <div class="q">
+    <h2>1. Which games?</h2>
+    <div class="seg" id="qType">
+      <button type="button" data-v="var" aria-pressed="false">Variations only</button>
+      <button type="button" data-v="all" aria-pressed="true">Include wind rounds</button>
+    </div>
+  </div>
+  <div class="q">
+    <h2>2. How long?</h2>
+    <div class="seg" id="qLen">
+      <button type="button" data-v="short" aria-pressed="false">Short (warm-up)</button>
+      <button type="button" data-v="long" aria-pressed="false">Long</button>
+      <button type="button" data-v="any" aria-pressed="true">Either</button>
+    </div>
+  </div>
+
+  <button class="spin" id="spin" type="button"><svg class="ico" viewBox="0 0 24 30" aria-hidden="true"><rect x="2" y="2" width="20" height="26" rx="4" fill="#FFF8E8" stroke="#7d1f11" stroke-width="1.5"/><circle cx="8" cy="9" r="2.2" fill="#B02E1A"/><circle cx="16" cy="15" r="2.2" fill="#1D5E4F"/><circle cx="8" cy="21" r="2.2" fill="#B02E1A"/><circle cx="16" cy="21" r="2.2" fill="#1D5E4F"/><circle cx="16" cy="9" r="2.2" fill="#1D5E4F"/><circle cx="8" cy="15" r="2.2" fill="#B02E1A"/></svg><span id="spinLabel">Spin the tiles</span></button>
+  <p class="pool" id="pool"></p>
+
+  <div class="reel" id="reel" aria-hidden="true">
+    <div class="tile"><b></b><i></i></div>
+    <div class="tile"><b></b><i></i></div>
+    <div class="tile"><b></b><i></i></div>
+  </div>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="tab"><span id="rSec"></span><span class="pg" id="rPg"></span></div>
+    <div class="body">
+      <p class="game" id="rGame"></p>
+      <div class="hand" id="rHand"></div>
+      <p class="desc" id="rDesc"></p>
+      <div class="tags" id="rTags"></div>
+      <p class="rules" id="rRules"></p>
+      <button class="link" id="dealBtn" type="button" hidden>Deal a different card to each seat</button>
+      <div class="seats" id="seats"></div>
+      <button class="again" id="again" type="button">↻ Spin again</button>
+    </div>
+  </section>
+
+  <details>
+    <summary>Chances &amp; weights</summary>
+    <p class="note">The picker first picks a <b>game</b> using these weights, then picks one hand inside it at random. So Simon Says (101 hands) counts as one game with a little extra weight, not 101 games. Change any number; 0 turns a game off. Saved on this device only.</p>
+    <label class="opt"><input type="checkbox" id="noRepeat" checked> Don't repeat any of the last 5 picks</label>
+    <label class="opt"><input type="checkbox" id="starBoost" checked> Simon Says ★ hands (most popular) twice as likely</label>
+    <table class="wt"><thead><tr><th>Game</th><th>Hands</th><th>Weight</th><th style="text-align:right">Chance now</th></tr></thead><tbody id="wtBody"></tbody></table>
+    <button class="link" id="resetW" type="button">Reset to default weights</button>
+  </details>
+
+  <details>
+    <summary>Recent picks</summary>
+    <ol class="hist" id="hist"></ol>
+    <button class="link" id="clearH" type="button">Clear history</button>
+  </details>
+
+  <div class="foot"><span>From the Bombay Mahjong booklet</span><span>Manali Kapadia</span></div>
+</div></div>
+
+<script>
+/* ---------- Booklet sections: tab colour and name, as printed ---------- */
+const SEC = {
+  east:  {name:'East',       colour:'Red',     hex:'#C0392B', tc:'#fff'},
+  south: {name:'South',      colour:'Amber',   hex:'#E39A1B', tc:'#1C1A16'},
+  west:  {name:'West',       colour:'Blue',    hex:'#2F6DB5', tc:'#fff'},
+  north: {name:'North',      colour:'Slate grey', hex:'#4A5A6A', tc:'#fff'},
+  gita:  {name:'Gita',       colour:'Purple',  hex:'#7B4FA3', tc:'#fff'},
+  madam: {name:'Madam',      colour:'Pink',    hex:'#C2185B', tc:'#fff'},
+  simon: {name:'Simon Says', colour:'Teal',    hex:'#0E8E8E', tc:'#fff'},
+  vari:  {name:'Variations', colour:'Orange',  hex:'#E0701A', tc:'#fff'}
+};
+
+/* ---------- Games. kind: 'wind' or 'var'. len: 'short' or 'long'.
+   Hands: [number, name, pattern, limit, page, star] ---------- */
+const GAMES = [
+ /* ===== WIND ROUNDS ===== */
+ {id:'east-np', sec:'east', kind:'wind', len:'short', name:'East: No Passport (warm-up)', page:'8',
+  rules:'Simple melds, 3+3+3+3+2, no passport rules. For a knit pair you must hold a crochet meld.',
+  hands:[[0,'East: No Passport','Any 4 melds and a pair (3+3+3+3+2), no passport needed. A knit pair needs a crochet meld in hand.','500 / 1000 exposed','8']]},
+ {id:'east-pp', sec:'east', kind:'wind', len:'short', name:'East: The Passport', page:'8–9',
+  rules:'Pung from any discard; pure chow from the left only; no kongs. Limits on p11.',
+  hands:[[0,'East: The Passport','14 tiles (3+3+3+3+2) holding one of the six passport combinations: 3 pairs in 3 suits, 3 pairs same suit, 3 knits, 3 runs, NEWS + wind pair, or GRW + honour pair. Optional double passport.','See Limits in East, p11','8']]},
+ {id:'east-card', sec:'east', kind:'wind', len:'short', name:'East: Passport by Card Size', page:'10',
+  rules:'Table rule: pick one passport card (9, 8, 6 or 5 card). The rest of the hand is free.',
+  hands:[[0,'East: Passport by Card','Pick one passport card: 9 card (9+3+2), 8 card (8 random honours), 6 card (6+3+3+2) or 5 card (5+3+3+3). Remaining sets are free.','See Limits in East, p11','10']]},
+ {id:'east-themed', sec:'east', kind:'var', len:'short', name:'Themed East Hands', page:'12',
+  rules:'Played in the East round instead of the plain Passport. Optional: 1 flower acts as a joker per player.',
+  hands:[
+   [1,'Bhelpuri','3+3+3+3+2, everything in the pot: 1 pung, 1 chow, 1 mixed chow, 1 crochet, 1 true or knit pair.','East limits','12'],
+   [2,'Dhurandhar','1 flower = joker. 1 pung in Suit A, 1 pure chow in Suit B, a pair of dragons in Suit C, 1 crochet or mixed chow, 1 pung of your seat wind.','East limits','12'],
+   [3,'All Crochets','4 crochets + knit pair, self-drawn only (except the final tile).','East limits','12'],
+   [4,'Four Soldiers','3+3+3+3+2. The first 4 tiles you get are locked: never discarded, all used in your winning hand.','East limits','12'],
+   [5,"Major's Hand",'4 pungs or kongs + pair, terminals (1s & 9s) and honours only. Claiming limited to pungs and kongs.','East limits','12'],
+   [6,'Concealed East','Closed hand of 4 melds and a pair; every meld self-drawn. Only the final tile may be claimed.','East limits','12']]},
+ {id:'south', sec:'south', kind:'wind', len:'short', name:'South Small Cards', page:'16–20', deal:true,
+  rules:'Charleston exchange first (p14). Buy only from the left (100 per buy to the kitty). Half 500, Full 1000, Double 2000; East pays and gets double.',
+  hands:[
+   [1,'Lily of the Valley','Pungs of Green and White Dragons. Two pungs and a pair of Green Bamboos (2,3,4,6,8).','Double limit','16'],
+   [2,'Red Lily','Pung of Red and White Dragons. Two pungs and a pair of Red Bamboos (1,5,7,9).','Double limit','16'],
+   [3,'Unique Wonder','One each of 1s and 9s of each suit, one each of Winds and Dragons, and 1 tile paired.','Double limit','16'],
+   [4,'Royal Ruby','Pung of Red Dragons, 3 pungs and a pair of Red Bamboos (1,5,7,9).','Double limit','16'],
+   [5,'Imperial Jade','Pung of Green Dragons, 3 pungs and a pair of Green Bamboos (2,3,4,6,8).','Double limit','16'],
+   [6,'Four Blessings','Four pungs or kongs of Winds and any pair.','Double limit','16'],
+   [7,'Red Lantern','Pung of Red Dragons, pung of own wind and a run of 1 to 7 in one suit, one run tile paired.','Limit exposed, Double concealed','16'],
+   [8,'Buried Treasure-D','All hidden pungs and a pair. Suits, Winds and Dragons may be mixed. All from wall.','Double limit','16'],
+   [9,'Silly Bee','A run in each suit, one mixed run and any pair except 1 or 9. All from wall.','Limit','16'],
+   [10,'Western Command','Any 3 pungs, one run and a pair.','Limit','16'],
+   [11,"Gertie's Garter",'Run of 1 to 7 in two suits only.','Limit','16'],
+   [12,'Sparrows Sanctuary','Two pairs of 1 Bamboo, one pair each of the Green Bamboos (2,3,4,6,8).','Limit','17'],
+   [13,'Mixed Pung','Four pungs and a pair in any or all 3 suits; may contain Winds and Dragons. All from wall.','Limit','17'],
+   [14,'Roberts','1 Red and 1 Green Dragon, or 2 White Dragons, and 4 mixed runs. All from wall.','Limit','17'],
+   [15,'Eternal Triangle','One each of the Winds, one each of the Dragons, a pair in each suit and 1 honour paired.','Limit','17'],
+   [16,'Three Philosophers','One each of Dragons, a pair of Winds and a run in each suit.','Limit (own wind pair) / Half','17'],
+   [17,"Hitler's Blunder",'A pung of Dragons, one of each Wind and a run of 1 to 7 in any one suit.','Limit','17'],
+   [18,'Mixed Blossom','Pung of Red Dragon and pair of Green Dragon (or vice-versa) with 3 mixed runs.','Limit','17'],
+   [19,'Apple Blossom','Pung of White Dragons, pair of Green Dragons and 3 mixed runs.','Limit','17'],
+   [20,'Windy Chows','A run in each suit, one each of the Winds plus one Wind paired.','Limit (own wind pair) / Half','17'],
+   [21,'All Pair Ruby Jade Hand','Pairs of Red and Green Bamboos, plus a pair of Red and a pair of Green Dragons.','Limit','18'],
+   [22,'Ringlet','One pung, one run, one mixed run, one crochet and one knit. All from wall.','Limit','18'],
+   [23,'All Winds & Dragons','4 pungs or kongs and a pair of Winds and Dragons.','Limit','18'],
+   [24,'Golden Staircase','Run of 1 to 9 in one suit, concealed pung of Dragons or Winds, and a pair of Winds or Dragons.','Limit','18'],
+   [25,'Buried Treasure','Runs and pungs all in one suit with Winds and Dragons. No kongs. All from wall.','Limit','18'],
+   [26,'All Pair Jade Hand','A pair of Green Dragons and all pairs of Green Bamboos (2,3,4,6,8) plus another same pair.','Limit','18'],
+   [27,'A Run, A Pung and A Pair','Run of 1 to 9, a pung and a pair in one suit only.','Limit','18'],
+   [28,'Dragonfly','One of each Dragon, a pung in each suit and a pair of any suit.','Limit concealed, Half exposed','18'],
+   [29,'Heavenly Twins','Seven pairs in one suit only.','Limit','18'],
+   [30,"Greta's Garden",'One of each Wind, one of each Dragon, and a run of 1 to 7 in one suit.','Limit','18'],
+   [31,'Three Scholars','Pungs or kongs of all 3 Dragons plus a pung, kong or chow and a pair.','Limit','18'],
+   [32,'Wriggly Snake','One of each Wind, a run from 1 to 9 in one suit and any of the tiles paired.','Limit','18'],
+   [33,'Seventh Heaven','Run of 1 to 7 in one suit with all Winds and Dragons.','Limit','19'],
+   [34,'Windy Chee','A run in each suit, all the Winds, and an extra own wind or wind of the round.','Limit','19'],
+   [35,'Knitting','Seven pairs in 2 suits only (knits).','Half limit','19'],
+   [36,'Dragonfly 2','A pung of Dragons, 1 each of the other Dragons, with 3 mixed runs.','Limit','19'],
+   [37,'Hovering Angels','Pung of own wind or wind of round, pair of any Dragons, and a run in each suit.','Limit','19'],
+   [38,'Windy Wonders','A pung of Winds and a pair of Winds, with 3 mixed runs.','Limit','19'],
+   [39,'Windy Dragons','2 pungs of Dragons, one pair of each Wind. Only Dragons can be exposed; pairs from the wall only.','Limit','19'],
+   [40,'Gates of Heaven','One suit only. Pung of 1s and 9s, a run 2 to 8 and another 2–8 tile to pair.','Limit','19'],
+   [41,'All Pair Major Hand','7 pairs of any majors.','Limit','19'],
+   [42,'Chinese Odds','One suit only, all odd numbers. 4 pungs and a pair.','Limit','19'],
+   [43,'Heads & Tails','4 pungs of 1s and 9s in any suit, and a pair of any Winds.','Limit','19'],
+   [44,'Purity Hand','4 pungs and a pair in one suit only.','Limit','19'],
+   [45,'A Joker Hand','Can make any hand. All from wall.','Half limit','19'],
+   [46,'All Honour Hand','4 pungs and a pair of 1s, 9s, Winds and Dragons in 1 suit only.','Limit','19'],
+   [47,'Ordinary Suit Hand','4 pungs or kongs in 1 suit with Winds and Dragons, and a pair. One chow allowed in the same suit.','Limit','19'],
+   [48,'Windy Ones','Pung/kong of 1s in all 3 suits, one each of the Winds and any Wind paired.','Half exposed, Limit concealed','20'],
+   [49,'Windy Nines','Pungs/kongs of 9s in all 3 suits, one each of the Winds and any Wind paired.','Half exposed, Limit concealed','20'],
+   [50,'All Pair Hand','All pairs in 1 suit with Winds and Dragons.','Half limit','20'],
+   [51,'Triple Knitting (Crochet)','4 crochets and 1 knit.','Half limit','20'],
+   [52,'Little Bastard','A run in each suit, one mixed run and a pair of 1s or 9s only.','Half limit','20'],
+   [53,'Bomb Shell','3 runs in 3 suits of the same numbers, one each of the Dragons and a pair of Winds.','Half limit','20'],
+   [54,'Little Robert','3 runs, a pung and a pair in 1 suit. Can use a pair of own winds. All from wall unless the own-wind pair is in hand.','Half limit','20'],
+   [55,'Dirty Pairs','Any 7 pairs.','Half limit','20']]},
+ {id:'west', sec:'west', kind:'wind', len:'long', name:'West: Goulash', page:'21–35',
+  rules:'Charleston exchange first. No jokers, no buying. Scoring guide p23; score sheet p34.',
+  hands:[[0,'West: Goulash','Pungs and kongs only, ending in a pair. No runs, crochets or knits. Minimum 3 doubles to go Mahjong. Score = count × 2 to the power of doubles.','Dynamic scoring','21']]},
+ {id:'north', sec:'north', kind:'wind', len:'long', name:"North: East's Choice", page:'36',
+  rules:"The last round. East picks one of three games before the round starts.",
+  hands:[
+   [1,'North: Passport with Jokers','East round with Passport. East names a minor number: a crochet of that number is the joker (one tile per suit). Some tables require a clean last pair.','East limits','36'],
+   [2,'North: South Cards with Jokers','South small cards with all flowers and seasons as jokers. No extra tile for flowers, no flower payments. Double-limit cards are usual.','Card limits','36'],
+   [3,'North: Goulash with Jokers','West Goulash played with jokers.','Goulash scoring','36']]},
+
+ /* ===== VARIATIONS ===== */
+ {id:'gita', sec:'gita', kind:'var', len:'long', name:'Mahjong Gita', page:'40–49',
+  rules:'East chooses one game and all players form that same hand. Charleston exchange first; buy from the left. Clean = no jokers. CD = corresponding dragon. Rules p38–39.',
+  hands:[
+   [1,'Breaking News','2 Minor Kongs of 2 suits + NEWS + 2 CD + Clean Minor Pair 3rd suit. Jokers: 1s and 9s of the third suit.','2000 / 4000','40'],
+   [2,'Terminal Chows','3 Terminal Chows of 4 any suit + 3 CD + Clean Terminal Pair of other terminal. Jokers: 5s + own wind.','2000 / 4000','40'],
+   [3,'Kong Types','4 Kongs (1 Ulta Pulta, 1 Terminal, 1 CD, 1 any Wind) + Clean Pair of 3/7 Boo or 6/7 Ring. Jokers: 2–8 Cracks.','2000 / 4000','40'],
+   [4,'Same Number Kongs','3 Kongs in the same number, each suit + GRW + Clean Pair. Jokers: NEWS.','2000 / 4000','41'],
+   [5,'Odd / Even Kongs','3 Kongs, all odd or all even in different suits + GRW + Clean Pair (odd/even to match). Jokers: NEWS.','2000 / 4000','41'],
+   [6,'T.O.E. 2','3 Kongs: 1 Terminal, 1 Odd, 1 Even in 3 suits + GRW + Clean Minor Pair. Jokers: NEWS.','2000 / 4000','41'],
+   [7,'Sequential Kongs','3 Sequential Kongs in 3 suits + GRW + Clean Minor Pair. Jokers: NEWS.','2000 / 4000','42'],
+   [8,'Major Konging','Any 4 Major Kongs + Clean Major Pair. Jokers: any one minor in all suits.','2000 / 4000','42'],
+   [9,'E&W / N&S','4 Kongs (both terminals in one suit + E&W or N&S) + Clean CD Pair. Jokers: one minor per suit + flowers.','2000 / 4000','42'],
+   [10,'Quad Kongs','4 Kongs in 1 suit + Clean Pair same suit. Jokers: GRW + own wind.','2000 / 4000','43'],
+   [11,'Twin Kongs','4 Kongs (2 Minor in 2 suits each) + CD Knit Pair. Jokers: terminals of third suit + NEWS.','2000 / 4000','43'],
+   [12,'Triple Kongs','3 Minor Kongs in the same suit + CD Kong + Clean Pair any Wind. Jokers: terminals of the other 2 suits.','2000 / 4000','43'],
+   [13,'King Kong','2 Minor Kongs + CD Kong + any Wind Kong + Clean Minor Pair, all same suit. Jokers: terminals of the other 2 suits.','2000 / 4000','44'],
+   [14,'Royal Odds','4 Kongs (1 Terminal, 1 Odd, 1 CD, any Wind) + Clean Odd Pair same suit. Jokers: 2,4,6,8 of the other 2 suits.','2000 / 4000','44'],
+   [15,'Royal Odds Kongs','3 Odd Kongs same suit + CD Kong + Clean any Wind Pair. Jokers: 2,4,6,8 of the other 2 suits.','2000 / 4000','44'],
+   [16,'Royal Even Odds','2 Even Kongs same suit + CD Kong + any Wind Kong + Clean Even Pair same suit. Jokers: odds of the other 2 suits.','2000 / 4000','45'],
+   [17,'Royal Konging','2 Minor Kongs in 2 suits + 2 CD Kongs + Clean Minor Pair 3rd suit. Jokers: terminals of third suit + NEWS.','2000 / 4000','45'],
+   [18,'T.O.E.','Kongs: 1 Terminal + 1 Even + 1 Odd + 1 CD + Clean Minor Pair, all 1 suit. Jokers: flowers + NEWS.','2000 / 4000','45'],
+   [19,'Ulta Pulta','3 Ulta Pulta Kongs + 3 CD + Clean Ulta Pulta Pair. Jokers: 1 Boo, Red Dragon, 1 and 9 Crack, NEWS.','2000 / 4000','46'],
+   [20,'Terminal Kong','2 Runs (1–5 first suit, 5–9 second suit) + Terminal Kong third suit + Clean GRW. Jokers: NEWS.','2000 / 4000','46'],
+   [21,'"56"','1 1 2 3 4 5 + 5 6 + 6 7 8 9 1 0 (all 3 different or same suit) + 2 CD. 0 is a flower. Jokers: NEWS.','2000 / 4000','46'],
+   [22,'11-10 Snakemix','1 1 2 3 4 5 6 7 8 9 10 (147 Boo, 258 Crk, 369 Ring, 1 any suit, 1 flower) + Clean GRW. Jokers: NEWS.','2000 / 4000','47'],
+   [23,'Royal Snake','Clean 1123456789 in 1 suit + CD Kong/any Wind + Clean any Wind/CD Pair. Jokers: flowers and seasons.','2000 / 4000','47'],
+   [24,'Qwong Kong','Qwong + Kong + Clean Pung + Clean Chow + Clean Pair, any suit. Jokers: flowers and seasons.','2000 / 4000','47'],
+   [25,'Qwongitty Kong','Any 2 Qwongs + any Clean Kong + any Clean Pair. Jokers: flowers and seasons.','2000 / 4000','48'],
+   [26,'Royal Qwongs','Terminal Qwong + CD/Own Wind Qwong + Clean Even Kong + Clean Even Pair, all 1 suit. Jokers: crochet of 3, 5 or 7 + flowers.','2000 / 4000','48'],
+   [27,'Ulta Pulta Qwongs','2 Ulta Pulta Qwongs + 1 CD Kong + 1 any Wind Kong + Clean Ulta Pulta Pair. Jokers: 1 Boo, Red Dragon, 1 and 9 Crack, flowers.','2000 / 4000','48'],
+   [28,'Spiralling Sequences','123456 in 1st suit + 678910 in 2nd suit + 2 CD + Clean Terminal Pair in 3rd suit. 0 is a flower. Jokers: NEWS.','2000 / 4000','49']]},
+
+ {id:'seeta', sec:'madam', kind:'var', len:'long', name:'Seeta Aur Geeta', page:'51', team:true,
+  rules:'Flowers are jokers (one per meld, none in the pair). Partners with the same letter must both go Mahjong.',
+  hands:[[0,'Seeta Aur Geeta','Four pungs and a pair. Draw secret chits: G (Geeta) makes all odd pungs, S (Seeta) all even. Pair: matching number or an honour.','2000 / 4000 each','51']]},
+ {id:'ff', sec:'madam', kind:'var', len:'long', name:'Friends and Family 2.0', page:'52–53',
+  rules:'148 tiles (add 4 blanks). First four tiles dealt are locked Family. Needs a passport condition and at least 3 levels. Four games finish one round.',
+  hands:[[0,'Friends and Family 2.0','4 melds + pair. Your 4 Family tiles must be in the final hand, plus one 9, 6 or 5 Passport condition and at least three levels in total.','Levels × 20','52']]},
+ {id:'hahk', sec:'madam', kind:'var', len:'long', name:'Hum Aapke Hain Koun?', page:'54',
+  rules:'Your flower is a joker (one per meld, none in the pair). You can steal jokers. Blank tile = Tuffy.',
+  hands:[[0,'Hum Aapke Hain Koun?','2 Character pungs (Rajesh higher than Prem) + a pure Circle chow containing Rajesh\'s number (Pooja) + a mixed chow of all 3 suits (Nisha) + an honour pair (Love).','2000 / 4000','54']]},
+ {id:'rama', sec:'madam', kind:'var', len:'long', name:'Rama Navami', page:'55',
+  rules:'Charleston compulsory. Flowers are jokers: one per meld, two per kong, none in the pair. Wall may be rebuilt once.',
+  hands:[[0,'Rama Navami','3 pungs or crochets in alternate numbers (e.g. 2-4-6) + a kong continuing the sequence (or dragons) + a pair of winds.','2000 / 4000','55']]},
+ {id:'cricket', sec:'madam', kind:'var', len:'short', name:'Mahjong Cricket', page:'56',
+  rules:'Four hands, one per format.',
+  hands:[
+   [1,'Gully Cricket','Chow 1-2-3 + Pung of 4 + Pung of 6 (any suits) + Crochet of 9 + Pair of 1.','2000 / 4000','56'],
+   [2,'Tendulkar, the Master','Pung of 1 + 1 Chow + 1 Mixed Chow + Crochet of 2 + Knit of 2 as the pair.','2000 / 4000','56'],
+   [3,'World Cup','Pungs of 1, 9, 8 and 3 (any suits) + a pair of dragons.','2000 / 4000','56'],
+   [4,'IPL','Three mixed chows + a meld of any 3 winds + a pair of the wind missing from the meld.','2000 / 4000','56']]},
+ {id:'psycho', sec:'madam', kind:'var', len:'long', name:'Psycho Lover', page:'57',
+  rules:'Flowers are jokers (one per meld, none in the pair). Blank tile = the psycho lover (resurrects a dead tile).',
+  hands:[[0,'Psycho Lover','Claim a suit or honour with an exposed pung, then defend it. 4 pungs + an honour pair, all in your claimed suit, with at least one wind and one dragon.','2000 / 4000','57']]},
+ {id:'syndicate', sec:'madam', kind:'var', len:'long', name:'Secret Syndicate', page:'58–59', team:true,
+  rules:'East + West vs North + South. Flowers are jokers. Both partners must go Mahjong.',
+  hands:[[0,'Secret Syndicate','First meld is your Secret Code (chow or mixed chow), swapped with your partner. Build melds 2–4 (pungs, kongs, crochets) from your partner\'s code numbers + a free pair.','2000 / 4000 each','58']]},
+ {id:'siddhi', sec:'madam', kind:'var', len:'long', name:'Siddhi & Buddhi', page:'60–61', team:true,
+  rules:'148 tiles; blanks are Vinayaka tiles. Charleston compulsory. 7 jokers: crochet of 5 + one of each wind. N+E vs S+W.',
+  hands:[[0,'Siddhi & Buddhi','Buddhi (N & S): kong of 1, pungs of 2, 3, 4 in different suits, pair of dragons. Siddhi (E & W): pungs of 6, 7, 8 in different suits, kong of 9, pair of dragons.','2000 / 4000 each','60']]},
+ {id:'bluff', sec:'madam', kind:'var', len:'long', name:'Bluff Master', page:'62',
+  rules:'148 tiles. Flowers are jokers; draw gang chits for extra jokers. Discards go face down and are declared – truthfully or as a bluff.',
+  hands:[[0,'Bluff Master','Chows and pungs: 4 melds + 1 pair. Believe or doubt each declared discard; two successful bluffs against you and you play open.','2000 / 4000','62']]},
+
+ {id:'simon', sec:'simon', kind:'var', len:'short', name:'Simon Says', page:'63–68', stars:true,
+  rules:'No exchange and no buying. 4000 from East, 2000 from others. C = concealed, E = exposed.',
+  hands:[
+   [1,'All Pairs','7 Pairs same suit (Winds/Dragons OK). C','2000 / 4000','63',1],
+   [2,'All Pair Honours','7 Pairs honours. C','2000 / 4000','63',1],
+   [3,'Heavenly Twins','7 Pairs same suit (no Winds/Dragons). C','2000 / 4000','63',1],
+   [4,'Knitting','7 Mixed Pairs, 2 suits only. C','2000 / 4000','63',1],
+   [5,'Triple Knitting','4 Mixed pungs + 1 Mixed Pair. C','2000 / 4000','63',1],
+   [6,'All Pair Jade','5 or 6 Pairs Green Bamboo + 1 or 2 Pairs Green Dragons. C','2000 / 4000','63'],
+   [7,'All Pair Ruby Jade','5 Pairs Red & Green Bamboo + 1 Pair Green Dragons + 1 Pair Red Dragons. C','2000 / 4000','63'],
+   [8,'Betty','3 Pairs same suit + NEWS + RWG + any honour paired. C','2000 / 4000','63'],
+   [9,'Dragon Net','3 Pairs same suit + 6 odd honours + 1 Pair honours. C','2000 / 4000','63'],
+   [10,'Dragonette','3 Pairs same suit + NEWS + RWG + any Dragon paired, no terminals. C','2000 / 4000','63'],
+   [11,"Dragon's Breath",'5 Pairs same suit + RWG + any Dragon paired. C','2000 / 4000','63'],
+   [12,'Eternal Triangle','1 Pair each suit + NEWS + RWG + any honour paired. C','2000 / 4000','63'],
+   [13,'Golden Gates','1 Pair each even number + 1 Pair 1s or 9s + 1 Pair corresponding Dragons, all same suit. C','2000 / 4000','63'],
+   [14,'Seven Twins (Dirty Pairs)','7 Pairs any suit (Winds/Dragons OK), all tiles from the wall. C','2000 / 4000','63'],
+   [15,"Sparrow's Sanctuary",'2 Pairs 1 Bamboo + 1 Pair each Green Bamboo. C','2000 / 4000','63'],
+   [16,'Windfall','5 Pairs same suit + NEWS. C','2000 / 4000','64'],
+   [17,'Windy Dragons','1 Pair each Wind + 2 pungs Dragons. E','2000 / 4000','64'],
+   [18,'Ordinary MahJong','4 pungs/kongs (or 3 + chow) + 1 Pair, same suit (Winds/Dragons OK). E','2000 / 4000','64',1],
+   [19,'Purity','4 pungs/kongs (or 3 + chow) + 1 Pair, same suit, no Winds/Dragons. E','2000 / 4000','64',1],
+   [20,'Blue Mountains','3 pungs/kongs + 1 pung Green Dragons + 1 Pair, all Blue Circles (2,3,4,5,8,9). E','2000 / 4000','64'],
+   [21,'Chinese Odds','4 pungs/kongs odd numbers + 1 Pair odd, same suit. E','2000 / 4000','64'],
+   [22,"Dragon's Scales",'3 pungs/kongs + 1 pung Red Dragons + 1 Pair, all even Characters. E','2000 / 4000','64'],
+   [23,'Driven Snow','3 pungs/kongs + 1 pung White Dragons + 1 Pair, all odd Characters. E','2000 / 4000','64'],
+   [24,'Green Jade','3 pungs/kongs + 1 pung Green Dragons + 1 Pair Bamboos. E','2000 / 4000','64'],
+   [25,'Imperial Jade','3 pungs (or 2 + chow) + 1 pung Green Dragons + 1 Pair Green Bamboos. E','2000 / 4000','64'],
+   [26,'LillyPilly','3 pungs Circles + 1 pung Green Dragons + 1 Pair White Dragons. E','2000 / 4000','64'],
+   [27,'Lilly of the Valley','2 pungs + 1 pung Green Dragons + 1 pung White Dragons + 1 Pair Green Bamboos. E','2000 / 4000','64'],
+   [28,'Red Coral','3 pungs/kongs + 1 pung Red Dragons + 1 Pair Characters. E','2000 / 4000','64'],
+   [29,'Red Lilly','2 pungs/kongs + 1 pung Red Dragons + 1 pung White Dragons + 1 Pair Red Bamboos. E','2000 / 4000','64'],
+   [30,'Royal Ruby','3 pungs/kongs + 1 pung Red Dragons + 1 Pair Red Bamboos, no chows. E','2000 / 4000','64'],
+   [31,'Ruby Jade','2 pungs/kongs + 1 pung Red Dragons + 1 pung Green Dragons + 1 Pair Red & Green Bamboos. E','2000 / 4000','64'],
+   [32,'White Elephant','3 pungs/kongs + 1 pung/kong White Dragons + 1 Pair, all even Circles. E','2000 / 4000','64'],
+   [33,'White Opal','3 pungs/kongs + 1 pung White Dragon + 1 Pair, all Circles. E','2000 / 4000','65'],
+   [34,'Bombay Mix','2 pungs + 1 chow + 1 pung Winds + 1 Pair Dragons (or pung Dragons + Pair Winds). E','2000 / 4000','65'],
+   [35,'Civil War','1 pung North + 1 pung South + 1861 first suit + 1865 second suit. C','2000 / 4000','65'],
+   [36,'Dragonfly','1 pung/kong each suit + 1 Pair any suit + RWG. E','2000 / 4000','65'],
+   [37,'Mixed Pungs','4 pungs + 1 Pair, any suit (Winds & Dragons OK). C','2000 / 4000','65'],
+   [38,'Numbers Doubled','2 pungs/kongs same number in two suits + 1 Pair Winds or Dragons, no terminals. E','2000 / 4000','65'],
+   [39,'Numbers in Parallel','1 pung/kong same number in each suit + 1 pung/kong + Pair Winds or Dragons, no terminals. E','2000 / 4000','65'],
+   [40,'Red Waratah','1 pung Red Bamboos + 1 pung Characters + 1 pung Circles + 1 pung Red Dragons + 1 Pair Green Dragons. E','2000 / 4000','65'],
+   [41,'Red Waratha','1 pung Red Bamboos + 1 pung Characters + 1 pung Circles + 1 pung Green Dragons + 1 Pair Green Dragons. E','2000 / 4000','65'],
+   [42,'Seven Brothers','1 pung 7s each suit + NEWS + any Wind paired. E','2000 / 4000','65'],
+   [43,'Sunrise','1 pung each suit + 1 pung East Wind + 1 Pair White Dragons, no terminals. E','2000 / 4000','65'],
+   [44,'Sunset','1 pung each suit + 1 pung West Wind + 1 Pair Red Dragons, no terminals. E','2000 / 4000','65'],
+   [45,'Three Sisters','1 pung 3s each suit + NEWS + any Wind paired. E','2000 / 4000','65'],
+   [46,'Three Wise Man','1 pung each suit + RWG + 1 Pair honours. E','2000 / 4000','65'],
+   [47,'Unique Wonder','1 pung 1s & 1 pung 9s mixed + NEWS + RWG + any tile paired. C','2000 / 4000','65'],
+   [48,'Western Command','3 pungs + 1 chow + 1 Pair (Winds/Dragons OK). E','2000 / 4000','65',1],
+   [49,'Windvane (Cairo News)','1 pung each suit + NEWS + any Wind paired. E','2000 / 4000','66'],
+   [50,'Windy Nines','1 pung 9s each suit + NEWS + any Wind paired. E','2000 / 4000','66'],
+   [51,'Windy Ones','1 pung 1s each suit + NEWS + any Wind paired. E','2000 / 4000','66'],
+   [52,'All Honours Hand','4 pungs/kongs honours + 1 Pair honours. E','2000 / 4000','66',1],
+   [53,'All Winds & Dragons','4 pungs/kongs + 1 Pair, all Winds & Dragons. E','2000 / 4000','66'],
+   [54,'Four Blessings','1 pung each Wind + 1 Pair anything. E','2000 / 4000','66'],
+   [55,'Heads & Tails','4 pungs/kongs 1s & 9s + 1 Pair 1s or 9s. E','2000 / 4000','66'],
+   [56,'Three Great Scholars','1 pung/kong (or chow) + 1 pung each Dragon + 1 Pair, same suit. E','2000 / 4000','66'],
+   [57,'Windy Chow','1 chow each suit + NEWS + any Wind paired. C','2000 / 4000','66',1],
+   [58,'Apple Blossom','3 mixed chows + 1 pung White Dragons + 1 Pair Green Dragons. C','2000 / 4000','66'],
+   [59,'Chop Suey','1 chow 123 each suit + NEWS + any Wind paired. C','2000 / 4000','66'],
+   [60,'Chow Chow','4 chows + 1 Pair, same suit, all tiles from the wall. C','2000 / 4000','66'],
+   [61,'Chow Mein','1 chow 789 each suit + NEWS + any Wind paired. C','2000 / 4000','66'],
+   [62,'Confused Winds','3 mixed chows + 1 Pair Winds + 3 odd Winds. C','2000 / 4000','66'],
+   [63,'Crawly Snake','1 chow each suit + 1 pung Winds + 1 Pair Dragons (or pung Dragons + Pair Winds). C','2000 / 4000','66'],
+   [64,'Crazy Chow','4 mixed chows + 1 mixed Pair. C','2000 / 4000','66',1],
+   [65,'Dragon Chow','1 chow each suit + RWG + 1 Pair Dragons. C','2000 / 4000','66'],
+   [66,'Hovering Angel','1 chow each suit + 1 pung/kong YOUR Wind + 1 Pair Dragons. C','2000 / 4000','66'],
+   [67,'Little Arthur','1 chow each suit + 1 pung + 1 Pair, any suit. E','2000 / 4000','67',1],
+   [68,'Little Brother','1 chow each suit + 1 chow any suit + 1 Pair your Wind. C','2000 / 4000','67'],
+   [69,'Little Robert','1 chow each suit + 1 pung/kong + 1 Pair, any suit. C','2000 / 4000','67',1],
+   [70,'Marriott Mix','Run of 5 first suit + 1 pung second suit + 1 chow third suit + 1 pung Winds or Dragon. E','2000 / 4000','67'],
+   [71,'Mixed Dragons','3 mixed chows + 1 mixed Pair + RWG. C','2000 / 4000','67'],
+   [72,'Mixed Winds','2 mixed chows + 2 mixed Pairs + NEWS. C','2000 / 4000','67'],
+   [73,'Moon at Bottom of Well','4 chows + 1 Pair, all Circles. C','2000 / 4000','67'],
+   [74,'Papa Robert','1 chow each suit (two with same numbers) + 1 mixed chow + 1 Pair honours. C','2000 / 4000','67'],
+   [75,'Powai Bombshell','1 chow each suit + 1 Pair Winds + RWG. C','2000 / 4000','67'],
+   [76,'The Professors','3 mixed chows + RWG + 1 Pair your Wind. C','2000 / 4000','67'],
+   [77,'Robin','1 chow first suit + 2 chows second suit + 1 chow & 1 Pair third suit. C','2000 / 4000','67',1],
+   [78,'Three Philosophers','1 chow each suit + 1 mixed chow + 1 Pair any suit. C','2000 / 4000','67',1],
+   [79,"Greta's Garden",'Run 1-7 + NEWS + RWG. C','2000 / 4000','67',1],
+   [80,'Wriggley Snake','Run 1-9 + NEWS + any tile paired. C','2000 / 4000','67',1],
+   [81,'Big Robert','Run of 4 tiles each suit + 1 Pair Winds or Dragons. C','2000 / 4000','67',1],
+   [82,'Confused Gates','Run 2-8 + any tile paired first suit + 1 pung 1s second suit + 1 pung 9s third suit. C','2000 / 4000','67'],
+   [83,"Dragon's Gates",'Run 2-8 + any tile paired + 1 pung 1s or 9s + 1 pung corresponding Dragons, same suit. C','2000 / 4000','67'],
+   [84,"Dragon's Run",'Run 1-9 + 1 Pair Winds + RWG. C','2000 / 4000','67'],
+   [85,"Dragon's Tail (1&2)",'Run 1-9 + 1 pung Winds + 1 Pair Dragons (or pung Dragons + Pair Winds). E','2000 / 4000','68'],
+   [86,"Dragon's Teeth",'Run 1-7 or 2-8 + any tile paired (Characters or Circles) + 1 pung Red Dragons + 1 pung White Dragons. E','2000 / 4000','68'],
+   [87,'Five Odd Honours','Run 1-9 + 5 different Winds & Dragons. C','2000 / 4000','68'],
+   [88,'Gates of Heaven','Run 2-8 + 1 tile paired + 1 pung 1s + 1 pung 9s, same suit. C','2000 / 4000','68'],
+   [89,"Gertie's Garter",'Run 1-7 first suit + Run 1-7 second suit. C','2000 / 4000','68'],
+   [90,'Grand Sequence','Run 1-9 + 2 tiles paired + 1 pung/kong Winds or Dragons. C','2000 / 4000','68'],
+   [91,"Greta's Dragon",'Run 1-7 + 1 pung Dragons + NEWS. C','2000 / 4000','68'],
+   [92,'Guardian Dragons','Run 1-9 + 1 pung/kong Dragons + 1 Pair Dragons. C','2000 / 4000','68'],
+   [93,'Guardian Winds','Run 1-9 + 1 Winds + 1 Pair Winds. C','2000 / 4000','68'],
+   [94,'Hachi Ban','Run 1-8 or 2-9 + 3 pairs Winds or Dragons. C','2000 / 4000','68'],
+   [95,'Red Lantern','Run 1-7 + any tile paired + 1 pung Red Dragons + 1 pung of your own Wind. E','2000 / 4000','68'],
+   [96,'Run, Pung, Pair','Run 1-9 + 1 pung/kong + 1 Pair, same suit. C','2000 / 4000','68'],
+   [97,'Wriggly Dragon','Run 1-9 + 1 Pair Dragons + RWG. C','2000 / 4000','68'],
+   [98,'Yin Yang','11 234 55 first suit + 55 678 99 second suit. C','2000 / 4000','68'],
+   [99,'Down You Go','2222, 444, 66, 8 + NEWS, same suit. C','2000 / 4000','68'],
+   [100,'Odds & Evens','1 tile each odd number first suit + each odd second suit + each even third suit. C','2000 / 4000','68'],
+   [101,'Up You Go','2, 44, 666, 8888 + NEWS, same suit. C','2000 / 4000','68']]},
+
+ {id:'tam1', sec:'vari', kind:'var', len:'short', name:'Tamasha 1', page:'69',
+  rules:'Exchange rules as in the South round. Buy from the left. 4000 from East, 2000 from others.',
+  hands:[
+   [1,'Red Waratha','Three pungs in three different suits + pung of Red Dragons + pair of Green Dragon.','2000 / 4000','69'],
+   [2,'Hachi Ban','Sequence of 1 to 8 in one suit + three pairs of winds or dragons.','2000 / 4000','69'],
+   [3,'Yin & Yang','1123455 + 5567899 in 2 different suits.','2000 / 4000','69'],
+   [4,'Up You Go','1111 + 222 + 33 + 4, or 2222 + 444 + 66 + 8, in one suit + NEWS.','2000 / 4000','69'],
+   [5,'Down You Go','4 + 33 + 222 + 1111, or 8 + 66 + 444 + 8888, in one suit + NEWS.','2000 / 4000','69'],
+   [6,"Sparrow's Sanctuary",'11 + 11 + 22 + 33 + 44 + 66 + 88 in Bamboos only (the 1 Bamboo pairs cannot be konged).','2000 / 4000','69'],
+   [7,'Four Shifted Chows','123 + 234 + 345 + 456 in one suit + any pair.','2000 / 4000','69'],
+   [8,'Seven Brothers','Pung of 7s in 3 different suits + NEWS + any wind.','2000 / 4000','69'],
+   [9,'Three Sisters','Pung of 3s in 3 different suits + NEWS + any wind.','2000 / 4000','69'],
+   [10,'Mixed Shifted Pungs','111 + 222 + 333 + 444 + any pair.','2000 / 4000','69']]},
+ {id:'tam2', sec:'vari', kind:'var', len:'short', name:'Tamasha 2', page:'70–71',
+  rules:'No exchange; buy from the left. Honour groups: pung + pair of honours, NEWS + 1 wind, or GRW + pair of wind/dragon.',
+  hands:[
+   ['1','Crochet & Knit','4 crochets and a pair.','2000 / 4000','70'],
+   ['2a','Snake Hand','1 to 9 in one suit with a pung and pair of the same suit.','2000 / 4000','70'],
+   ['2b','Snake Hand (Knitted)','147 / 258 / 369 in three different suits + honour groups.','2000 / 4000','70'],
+   ['3a','Gate Hand','Pung of 1 (1st suit) and pung of 9 (2nd suit) + 2 to 8 with one tile paired (3rd suit).','1000 / 2000','70'],
+   ['3b','Gate Hand (Crochet)','Crochet of 1 and 9 + 2 to 8 and 1 tile paired (any one suit).','1000 / 2000','70'],
+   ['3c','Gate Hand (Pairs)','Pung of 1 and 9 + pairs of 2, 4, 6, 8, all in one suit.','1000 / 2000','70'],
+   ['4','1 to 7 Hand','1 to 7 + 1 to 7 in two suits.','1000 / 2000','70'],
+   ['5','Jade','3 pungs of Green Bamboos + pung of Green Dragon + pair of Green Bamboo.','2000 / 4000','70'],
+   ['5','Ruby','3 pungs of Red Bamboos + pung of Red Dragon + pair of Red Bamboos.','2000 / 4000','70'],
+   ['5','Ruby Jade','Pung of Red and of Green Bamboo + pungs of Green and Red Dragon + pair of any Bamboo.','2000 / 4000','70'],
+   ['5','Pearl','3 pungs of Rings + pung of White Dragon + pair of Rings.','2000 / 4000','70'],
+   ['5','Coral','3 pungs of Cracks + pung of Red Dragon + pair of Cracks.','2000 / 4000','70'],
+   ['6','1 to 7 Hand 2','1 to 7 + GRW + NEWS.','1000 / 2000','71'],
+   ['7','1 to 7 Hand 3','1 to 7 + pung of dragon + NEWS.','1000 / 2000','71'],
+   ['8','One Suit Hand','Pung + chow + pair, one suit.','1000 / 2000','71'],
+   ['9a','Pair Hand: Honours','7 honour pairs.','1000 / 2000','71'],
+   ['9b','Pair Hand: Clean','7 clean pairs.','500 / 1000','71'],
+   ['9c','Pair Hand: Knit','Knit pairs.','500 / 1000','71'],
+   ['10a','Pung Hand: Same Numbers','Pungs with pair, same numbers.','2000 / 4000','71'],
+   ['10b','Pung Hand: Mixed','Pungs with pair, mixed hand.','500 / 1000','71'],
+   ['10c','Pung Hand: Majors','Major pungs of 1 and 9 with a pair.','2000 / 4000','71'],
+   ['10d','Pung Hand: Honour Groups','3 pungs in three suits or the same suit + honour groups.','1000 / 2000','71'],
+   ['11a','Chow Hand','3 chows in three different suits or the same suit + honour groups.','1000 / 2000','71'],
+   ['11b','Chow Hand: Same Sequence','3 chows of the same number sequence + honour groups.','2000 / 4000','71'],
+   ['12','Unique Wonders','13 individual majors and any one paired (crochet of 1s and 9s + GRW + NEWS + 1 paired).','4000 / 8000','71'],
+   ['13','Heads & Tails','4 pungs and a pair of 1s and 9s only. A calling player is also paid 2500 / 5000.','5000 / 10000','71']]},
+ {id:'tam3', sec:'vari', kind:'var', len:'short', name:'Tamasha 3', page:'72–73',
+  rules:'Apply the South wind exchange rules. Buy from the left. 4000 from East, 2000 from others.',
+  hands:[
+   [1,'Honourable Pungs','3 pungs of any one suit with GRW + 2 more dragons to pair.','2000 / 4000','72'],
+   [2,'Ruby Jade','Pung of Green Bamboo, pung of Red Bamboo, pung of Red Dragons, pung of Green Dragons and a pair of any Bamboo or White Dragon.','2000 / 4000','72'],
+   [3,'Imperial Jade','3 pungs of Green Bamboo (1 chow may replace a pung), pung of Green Dragons, pair of Green Bamboo.','2000 / 4000','72'],
+   [4,'Royal Ruby','3 pungs of Red Bamboo, pung or kong of Red Dragons, pair of Red Bamboo.','2000 / 4000','72'],
+   [5,'Scotch Hopper','Pairs of 2,4,6,8 in two suits and 1,3,5,7,9 in the 3rd suit, with any tile to pair.','2000 / 4000','72'],
+   [6,'Big 2468','Any two suits: 2 4 6 6 6 8 and 2 2 2 4 6 8 + pair of your wind or wind of the round.','2000 / 4000','72'],
+   [7,'Ascending Odd','One suit: 1 5 5 7 7 7 9 9 9 9 with NEWS.','2000 / 4000','72'],
+   [8,'Descending Even','One suit: 2 2 2 2 4 4 4 6 6 8 with NEWS.','2000 / 4000','72'],
+   [9,'Yin Yang','1 1 2 3 4 5 5 in the 1st suit and 5 5 6 7 8 9 9 in the 2nd.','2000 / 4000','72'],
+   [10,'Heavenly Hopscotch','Pairs of 1,3,5,7,9 in 2 suits and 2,4,6,8 in the 3rd.','2000 / 4000','73'],
+   [11,'Hopalong','Mixed suits: 5 7 9 / 3 5 7 9 / 1 3 5 7 9 with a pair of winds or dragons.','2000 / 4000','73'],
+   [12,'Big 1-5-7-9','1 5 7 7 7 9 and 1 5 5 5 7 9 in any 2 suits + pair of own wind or wind of the round.','2000 / 4000','73']]},
+ {id:'tif1', sec:'vari', kind:'var', len:'short', name:'Tiffin Games 1', page:'74',
+  rules:'Apply the South round exchange rules. Buy from the left. Limit 500 / 1000.',
+  hands:[
+   [1,'Tiffin 1','1 chow + 1 pung of any chow number + 1 mixed chow + 1 pung of any mixed chow number + pair of own wind.','500 / 1000','74'],
+   [2,'Tiffin 2','3 pungs of all different suits + pung of wind + pair of dragon.','500 / 1000','74'],
+   [3,'Tiffin 3','3 chows of all different suits + pung of the right-side player\'s wind + pair of dragon.','500 / 1000','74'],
+   [4,'Tiffin 4','3 crochets + pung of terminal + pair of wind.','500 / 1000','74'],
+   [5,'Tiffin 5','3 mixed chows + pung of the opposite player\'s wind + pair of 1 or 5 Ring.','500 / 1000','74'],
+   [6,'Tiffin 6','1 pung + 1 chow + 1 crochet + 1 mixed chow + pair of the corresponding dragon of the pung.','500 / 1000','74'],
+   [7,'Tiffin 7','1 mixed chow + 3 pungs of the same numbers used in the mixed chow + pair of any major.','500 / 1000','74'],
+   [8,'Tiffin 8','Any 4 sets + pair. Mahjong with 1 or 5 Ring scores double.','500 / 1000','74']]},
+ {id:'tif2', sec:'vari', kind:'var', len:'long', name:'Tiffin Games 2: Date Hands', page:'75',
+  rules:'South round exchange rules; buy from the left. Limit 1000 / 2000. "0" is a flower (no extra tile for it).',
+  hands:[
+   [1,'Republic Day','26 / 1 / 1950 in three suits + seven random honours.','1000 / 2000','75'],
+   [2,'Independence Day','15 / 8 / 1947 in three suits + NEWS with one paired + pair of any dragon.','1000 / 2000','75'],
+   [3,'The Mahatma Gandhi Hand','1869 in one suit + 1948 in a mixed suit + NEWS + pair of any minor.','1000 / 2000','75'],
+   [4,'Labour Day','1 / 5 / 1923 in three suits + pung of wind + pung of Green Bamboo + pair of any dragon.','1000 / 2000','75'],
+   [5,"Father's Day",'19 / 6 / 1910 in three suits + NEWS with one paired + pair of 5.','1000 / 2000','75'],
+   [6,"Mother's Day",'10 / 5 / 1908 in one suit + seven random honours.','1000 / 2000','75'],
+   [7,'Friendship Day','2 / 8 / 1930 in three suits + chow + crochet + pair of own wind.','1000 / 2000','75'],
+   [8,'Yoga Day','21 / 6 / 2015 in any suits + pung of own wind + 2 pairs of any minor.','1000 / 2000','75'],
+   [9,"Teacher's Day",'5 / 9 / 1962 in any suits + NEWS + 2 pairs of any dragons.','1000 / 2000','75'],
+   [10,'Thanksgiving','This year\'s Thanksgiving date in mixed suits + GRW + pung of any wind.','1000 / 2000','75'],
+   [11,"Hallowe'en Day",'31 / 10 / 1978 in mixed suits + two pungs of 2, 4, 5, 6, 9 of any suits.','1000 / 2000','75'],
+   [12,'Diwali Day',"This year's Diwali date in three suits + one mixed chow + pung of any major.",'1000 / 2000','75']]},
+ {id:'vinod', sec:'vari', kind:'var', len:'long', name:'Agent Vinod', page:'76',
+  rules:'No buying or exchange. 9s are jokers, one per mission at most.',
+  hands:[[0,'Agent Vinod','Four missions in one hand: Code Word (4 odd or 4 even of one suit), Double Role (one number as two pairs in two suits), Nishana (3 numbers from 3 suits adding to 9), Undercover (a dragon, a wind and a flower).','2000 / 4000','76']]},
+ {id:'vegas', sec:'vari', kind:'var', len:'long', name:'What Happens in Vegas…', page:'77',
+  rules:'No buying or exchange. Dragons and flowers are jokers.',
+  hands:[[0,'What Happens in Vegas…','Triple Play (any pung) + Straight Flush (5 in a row, one suit) + Blackjack (3 tiles of one suit adding to 21) + Lucky Slots (kong of a wind using 1–3 jokers).','2000 / 4000','77']]},
+ {id:'tenkings', sec:'vari', kind:'var', len:'long', name:'Ten Kings', page:'78',
+  rules:'Winds and flowers are jokers; the pair must be clean. Optional: buy from left, skip the Charleston.',
+  hands:[[0,'Ten Kings','Two qwongs whose numbers make 10 (1+9, 2+8, 3+7 or 4+6) + a kong of one dragon + a pair of one suit adding to 10.','2000 / 4000','78']]},
+ {id:'jewel', sec:'vari', kind:'var', len:'long', name:'Jewel Thief', page:'79',
+  rules:'East round only. NEWS are jokers (jewel and dragon pungs only). No claiming discards for pung.',
+  hands:[[0,'Jewel Thief','A pair each of Jade, Ruby and Diamond, a pair of 1s, a pair of 9s and a pung of your dragon. Your dragon decides which jewel becomes a pung.','2000 / 4000','79']]},
+ {id:'yjhd', sec:'vari', kind:'var', len:'long', name:'Yeh Jawaani Hai Deewani', page:'80–81',
+  rules:'Five legs, each played for East with its own winning condition. Limit 1000 / 2000 per leg.',
+  hands:[[0,'Yeh Jawaani Hai Deewani','Visa Stamp (passports) → Layover (two identical sequences) → Window Seat (3 tiles of your seat number) → Final Call (1-2-3, 4-5-6, 7-8-9 in three suits) → Bucket List (only five different tiles).','1000 / 2000 per leg','80']]},
+ {id:'ttt', sec:'vari', kind:'var', len:'long', name:'Tic-Tac-Toe', page:'82',
+  rules:'NEWS and flowers are jokers; the pair must be clean. Optional: buy from left, skip the Charleston.',
+  hands:[[0,'Tic-Tac-Toe','Three kongs whose numbers make a line on a phone keypad (across, down or diagonal) + a corresponding dragon set + a clean pair.','2000 / 4000','82']]}
+];
+
+/* ---------- Weights ---------- */
+/* Default weights: every game is 1 unless listed here */
+const DEFAULT_W = {south:1.5, west:3, north:1.5, gita:2.5, simon:2};
+const defaultWeight = g => DEFAULT_W[g.id] ?? 1;
+const LS = 'bm-picker-v1';
+let state = {type:'all', len:'any', w:{}, hist:[], noRepeat:true, starBoost:true};
+try { Object.assign(state, JSON.parse(localStorage.getItem(LS) || '{}')); } catch(e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} };
+const weightOf = g => (g.id in state.w) ? state.w[g.id] : defaultWeight(g);
+
+function eligible(){
+  return GAMES.filter(g =>
+    (state.type === 'all' || g.kind === 'var') &&
+    (state.len === 'any' || g.len === state.len) &&
+    weightOf(g) > 0);
+}
+const handKey = (g,h) => g.id + '#' + h[0] + h[1];
+
+function pickWeighted(items, wfn){
+  const total = items.reduce((s,x) => s + wfn(x), 0);
+  let r = Math.random() * total;
+  for (const x of items){ r -= wfn(x); if (r < 0) return x; }
+  return items[items.length - 1];
+}
+
+function spin(){
+  if (spinning) return;
+  const games = eligible();
+  if (!games.length) { alert('No games match. Turn a weight back on, or choose "Either".'); return; }
+  const recent = state.noRepeat ? new Set(state.hist.slice(0,5).map(x => x.k)) : new Set();
+  const handsLeft = g => g.hands.filter(h => !recent.has(handKey(g,h)));
+  let pool = games.filter(g => handsLeft(g).length);
+  if (!pool.length) pool = games;               // everything was recent: allow repeats
+  const g = pickWeighted(pool, weightOf);
+  let hs = handsLeft(g); if (!hs.length) hs = g.hands;
+  const h = pickWeighted(hs, x => (g.stars && state.starBoost && x[5]) ? 2 : 1);
+  state.hist.unshift({k: handKey(g,h), t: label(g,h), s: g.sec, p: h[4]});
+  state.hist = state.hist.slice(0, 30);
+  save();
+  shuffle(games, g, h, () => { show(g, h); renderHist(); });
+}
+
+/* ---------- Tile shuffle: three tiles flip through games, stop left to right, then the result is revealed ---------- */
+let spinning = false;
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setTile(el, sec, big, small){
+  el.style.setProperty('--sc', SEC[sec].hex);
+  const b = el.querySelector('b');
+  b.textContent = big; b.style.fontSize = '';
+  el.querySelector('i').textContent = small;
+  // shrink the big text until it fits the tile (long names on narrow phones)
+  let size = 17;
+  while (size > 10 && (b.scrollWidth > b.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) { size -= 1; b.style.fontSize = size + 'px'; }
+}
+const faces = (g, h) => [
+  [g.sec, SEC[g.sec].name, SEC[g.sec].colour + ' tab'],
+  [g.sec, g.hands.length > 1 ? h[1] : g.name, g.hands.length > 1 ? g.name : ''],
+  [g.sec, 'p ' + h[4], 'page']
+];
+function shuffle(games, g, h, done){
+  const reel = document.getElementById('reel'), tiles = [...reel.children];
+  if (reduceMotion()) { reel.classList.add('on'); faces(g,h).forEach((f,i) => setTile(tiles[i], ...f)); done(); return; }
+  spinning = true; setBusy(true);
+  document.getElementById('result').classList.remove('show');
+  reel.classList.add('on');
+  const stops = [520, 720, 920], start = performance.now(), final = faces(g,h);
+  const stopped = [false, false, false];
+  let delay = 60;
+  const tick = () => {
+    const t = performance.now() - start;
+    const rg = games[Math.floor(Math.random() * games.length)];
+    const rh = rg.hands[Math.floor(Math.random() * rg.hands.length)];
+    const rf = faces(rg, rh);
+    tiles.forEach((el, i) => {
+      if (stopped[i]) return;
+      if (t >= stops[i]) { stopped[i] = true; setTile(el, ...final[i]); el.classList.remove('tick','land'); void el.offsetWidth; el.classList.add('land'); return; }
+      setTile(el, ...rf[i]); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    });
+    if (stopped.every(Boolean)) {
+      if (navigator.vibrate) { try { navigator.vibrate(35); } catch(e) {} }
+      setTimeout(() => { spinning = false; setBusy(false); done(); }, 250);
+      return;
+    }
+    delay = Math.min(delay * 1.12, 140);
+    setTimeout(tick, delay);
+  };
+  tick();
+}
+function setBusy(b){ document.getElementById('spin').disabled = b; document.getElementById('again').disabled = b; }
+const label = (g,h) => g.hands.length > 1 ? `${g.name} – ${h[1]}` : g.name;
+
+function show(g, h){
+  const s = SEC[g.sec], el = document.getElementById('result');
+  el.style.setProperty('--sc', s.hex); el.style.setProperty('--tc', s.tc);
+  document.getElementById('rSec').textContent = s.name + (g.kind === 'wind' ? ' wind round' : '');
+  document.getElementById('rPg').textContent = 'Page ' + h[4];
+  document.getElementById('rGame').textContent = g.hands.length > 1 ? g.name + ' · ' + g.hands.length + ' hands' : '';
+  const hand = document.getElementById('rHand'); hand.textContent = '';
+  if (g.hands.length > 1 && h[0] !== 0) { const n = document.createElement('span'); n.className = 'num'; n.textContent = '#' + h[0]; hand.append(n); }
+  hand.append(h[1] + (h[5] ? ' ★' : ''));
+  document.getElementById('rDesc').textContent = h[2];
+  const tags = document.getElementById('rTags'); tags.textContent = '';
+  const add = (t, red) => { const x = document.createElement('span'); x.className = 'tag' + (red ? ' r' : ''); x.textContent = t; tags.append(x); };
+  add('Limit: ' + h[3], true);
+  add(g.len === 'short' ? 'Short' : 'Long');
+  if (g.team) add('Team game');
+  document.getElementById('rRules').textContent = g.rules;
+  const deal = document.getElementById('dealBtn'); deal.hidden = !g.deal; deal.onclick = () => dealSeats(g);
+  const seats = document.getElementById('seats'); seats.classList.remove('show'); seats.textContent = '';
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function dealSeats(g){
+  const pool = g.hands.slice(); const rows = [];
+  for (const seat of ['East','South','West','North']){
+    const h = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    rows.push([seat, `#${h[0]} ${h[1]}`, `p${h[4]} · ${h[3]}`]);
+  }
+  const t = document.createElement('table');
+  t.innerHTML = '<thead><tr><th>Seat</th><th>Card</th><th>Page · limit</th></tr></thead>';
+  const tb = document.createElement('tbody');
+  rows.forEach(r => { const tr = document.createElement('tr'); r.forEach(c => { const td = document.createElement('td'); td.textContent = c; tr.append(td); }); tb.append(tr); });
+  t.append(tb);
+  const seats = document.getElementById('seats'); seats.textContent = ''; seats.append(t); seats.classList.add('show');
+}
+
+/* ---------- UI ---------- */
+function segment(id, key){
+  const box = document.getElementById(id);
+  const sync = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state[key])));
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.v; save(); sync(); renderWeights(); });
+  sync();
+}
+
+function renderWeights(){
+  const el = new Set(eligible().map(g => g.id));
+  const total = GAMES.filter(g => el.has(g.id)).reduce((s,g) => s + weightOf(g), 0);
+  const body = document.getElementById('wtBody'); body.textContent = '';
+  for (const g of GAMES){
+    const tr = document.createElement('tr'); if (!el.has(g.id)) tr.className = 'off';
+    const td1 = document.createElement('td');
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = SEC[g.sec].hex;
+    td1.append(dot, g.name, ' ');
+    const pg = document.createElement('span'); pg.className = 'note'; pg.textContent = 'p' + g.page + ' · ' + (g.len === 'short' ? 'short' : 'long'); td1.append(pg);
+    const td2 = document.createElement('td'); td2.textContent = g.hands.length;
+    const td3 = document.createElement('td'); const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '0'; inp.step = '0.5'; inp.value = weightOf(g); inp.setAttribute('aria-label', 'Weight for ' + g.name);
+    inp.addEventListener('change', () => { const v = parseFloat(inp.value); state.w[g.id] = isNaN(v) || v < 0 ? 0 : v; save(); renderWeights(); });
+    td3.append(inp);
+    const td4 = document.createElement('td'); td4.className = 'pct';
+    td4.textContent = el.has(g.id) && total ? (100 * weightOf(g) / total).toFixed(1) + '%' : '–';
+    tr.append(td1, td2, td3, td4); body.append(tr);
+  }
+  const n = eligible().length, hands = eligible().reduce((s,g) => s + g.hands.length, 0);
+  document.getElementById('pool').textContent = n ? `${n} games · ${hands} hands in the pool` : 'No games match these choices';
+}
+
+function renderHist(){
+  const ol = document.getElementById('hist'); ol.textContent = '';
+  if (!state.hist.length) { const li = document.createElement('li'); li.textContent = 'Nothing yet.'; ol.append(li); return; }
+  for (const x of state.hist.slice(0, 15)){
+    const li = document.createElement('li');
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.cssText = `display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${(SEC[x.s]||{}).hex||'#999'}`;
+    li.append(dot, x.t + ' (p' + x.p + ')'); ol.append(li);
+  }
+}
+
+segment('qType', 'type'); segment('qLen', 'len');
+const nr = document.getElementById('noRepeat'), sb = document.getElementById('starBoost');
+nr.checked = state.noRepeat; sb.checked = state.starBoost;
+nr.onchange = () => { state.noRepeat = nr.checked; save(); };
+sb.onchange = () => { state.starBoost = sb.checked; save(); };
+document.getElementById('spin').onclick = () => { spin(); document.getElementById('spinLabel').textContent = 'Spin again'; };
+document.getElementById('again').onclick = spin;
+document.getElementById('resetW').onclick = () => { state.w = {}; save(); renderWeights(); };
+document.getElementById('clearH').onclick = () => { state.hist = []; save(); renderHist(); };
+renderWeights(); renderHist();
+</script>
+</body>
+</html>
