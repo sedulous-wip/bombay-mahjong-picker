@@ -11,7 +11,7 @@ Everything is in one file, `index.html`. It has no sign-in, no app to download a
 3. Tap **Spin the tiles**. Three tiles shuffle, then land on the section, the hand and the page.
 4. Don't like it? Tap **↻ Spin again**.
 
-For **South Small Cards**, the result also offers **Deal a different card to each seat**, so each player gets their own card.
+For **South Small Cards**, every player plays their own card. So the picker deals 4 different cards straight away, one each for East, South, West and North, with page and limit. Tap **↻ Re-deal the cards** for a new set.
 
 The page opens with *Include wind rounds* and *Either* selected.
 

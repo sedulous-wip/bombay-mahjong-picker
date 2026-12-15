@@ -124,7 +124,7 @@ summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-weight:600;color:
       <p class="desc" id="rDesc"></p>
       <div class="tags" id="rTags"></div>
       <p class="rules" id="rRules"></p>
-      <button class="link" id="dealBtn" type="button" hidden>Deal a different card to each seat</button>
+      <button class="link" id="dealBtn" type="button" hidden>↻ Re-deal the cards</button>
       <div class="seats" id="seats"></div>
       <button class="again" id="again" type="button">↻ Spin again</button>
     </div>
@@ -549,16 +549,20 @@ function pickWeighted(items, wfn){
   return items[items.length - 1];
 }
 
+const dealHand = g => [0, '4 cards dealt', 'Every player plays their own card, dealt below.', 'Limit per card', g.page];
+
 function spin(){
   if (spinning) return;
   const games = eligible();
   if (!games.length) { alert('No games match. Turn a weight back on, or choose "Either".'); return; }
   const recent = state.noRepeat ? new Set(state.hist.slice(0,5).map(x => x.k)) : new Set();
-  const handsLeft = g => g.hands.filter(h => !recent.has(handKey(g,h)));
+  // South: each player plays their own card, so the "hand" is a deal of 4 cards
+  const handsLeft = g => g.deal ? (recent.has(handKey(g, dealHand(g))) ? [] : [dealHand(g)])
+                                : g.hands.filter(h => !recent.has(handKey(g,h)));
   let pool = games.filter(g => handsLeft(g).length);
   if (!pool.length) pool = games;               // everything was recent: allow repeats
   const g = pickWeighted(pool, weightOf);
-  let hs = handsLeft(g); if (!hs.length) hs = g.hands;
+  let hs = handsLeft(g); if (!hs.length) hs = g.deal ? [dealHand(g)] : g.hands;
   const h = pickWeighted(hs, x => (g.stars && state.starBoost && x[5]) ? 2 : 1);
   state.hist.unshift({k: handKey(g,h), t: label(g,h), s: g.sec, p: h[4]});
   state.hist = state.hist.slice(0, 30);
@@ -627,12 +631,13 @@ function show(g, h){
   document.getElementById('rDesc').textContent = h[2];
   const tags = document.getElementById('rTags'); tags.textContent = '';
   const add = (t, red) => { const x = document.createElement('span'); x.className = 'tag' + (red ? ' r' : ''); x.textContent = t; tags.append(x); };
-  add('Limit: ' + h[3], true);
+  add(/\d/.test(h[3]) ? 'Limit: ' + h[3] : h[3], true);
   add(g.len === 'short' ? 'Short' : 'Long');
   if (g.team) add('Team game');
   document.getElementById('rRules').textContent = g.rules;
   const deal = document.getElementById('dealBtn'); deal.hidden = !g.deal; deal.onclick = () => dealSeats(g);
   const seats = document.getElementById('seats'); seats.classList.remove('show'); seats.textContent = '';
+  if (g.deal) dealSeats(g);
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   el.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
