@@ -67,6 +67,9 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:800;color:var(--green2);font-s
 .seats td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}
 .link{background:none;border:0;color:var(--red);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0}
 .again{display:block;margin:12px 0 0 auto;padding:6px 14px;font:600 14px Inter,system-ui,sans-serif;color:var(--green);background:transparent;border:1px solid var(--green);border-radius:999px;cursor:pointer}
+.chitlink{display:inline-block;margin-top:10px;padding:8px 16px;font:600 14px Inter,system-ui,sans-serif;color:#FFF8E8;background:var(--sc);border-radius:999px;text-decoration:none}
+.chitlink[hidden]{display:none}
+.chitlink:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .again:hover{background:var(--green);color:#FFF8E8}
 .again:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 details{margin-top:22px;background:var(--paper);border:1.5px solid var(--green);border-radius:8px;padding:8px 12px}
@@ -125,6 +128,7 @@ summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-weight:600;color:
       <div class="tags" id="rTags"></div>
       <p class="rules" id="rRules"></p>
       <button class="link" id="dealBtn" type="button" hidden>↻ Re-deal the cards</button>
+      <a class="chitlink" id="chitLink" hidden>Draw the secret chits →</a>
       <div class="seats" id="seats"></div>
       <button class="again" id="again" type="button">↻ Spin again</button>
     </div>
@@ -284,7 +288,7 @@ const GAMES = [
    [27,'Ulta Pulta Qwongs','2 Ulta Pulta Qwongs + 1 CD Kong + 1 any Wind Kong + Clean Ulta Pulta Pair. Jokers: 1 Boo, Red Dragon, 1 and 9 Crack, flowers.','2000 / 4000','48'],
    [28,'Spiralling Sequences','123456 in 1st suit + 678910 in 2nd suit + 2 CD + Clean Terminal Pair in 3rd suit. 0 is a flower. Jokers: NEWS.','2000 / 4000','49']]},
 
- {id:'seeta', sec:'madam', kind:'var', len:'long', name:'Seeta Aur Geeta', page:'51', team:true,
+ {id:'seeta', sec:'madam', kind:'var', len:'long', name:'Seeta Aur Geeta', page:'51', team:true, chits:'seeta-chits.html',
   rules:'Flowers are jokers (one per meld, none in the pair). Partners with the same letter must both go Mahjong.',
   hands:[[0,'Seeta Aur Geeta','Four pungs and a pair. Draw secret chits: G (Geeta) makes all odd pungs, S (Seeta) all even. Pair: matching number or an honour.','2000 / 4000 each','51']]},
  {id:'ff', sec:'madam', kind:'var', len:'long', name:'Friends and Family 2.0', page:'52–53',
@@ -312,7 +316,7 @@ const GAMES = [
  {id:'siddhi', sec:'madam', kind:'var', len:'long', name:'Siddhi & Buddhi', page:'60–61', team:true,
   rules:'148 tiles; blanks are Vinayaka tiles. Charleston compulsory. 7 jokers: crochet of 5 + one of each wind. N+E vs S+W.',
   hands:[[0,'Siddhi & Buddhi','Buddhi (N & S): kong of 1, pungs of 2, 3, 4 in different suits, pair of dragons. Siddhi (E & W): pungs of 6, 7, 8 in different suits, kong of 9, pair of dragons.','2000 / 4000 each','60']]},
- {id:'bluff', sec:'madam', kind:'var', len:'long', name:'Bluff Master', page:'62',
+ {id:'bluff', sec:'madam', kind:'var', len:'long', name:'Bluff Master', page:'62', chits:'bluff-chits.html',
   rules:'148 tiles. Flowers are jokers; draw gang chits for extra jokers. Discards go face down and are declared – truthfully or as a bluff.',
   hands:[[0,'Bluff Master','Chows and pungs: 4 melds + 1 pair. Believe or doubt each declared discard; two successful bluffs against you and you play open.','2000 / 4000','62']]},
 
@@ -638,6 +642,7 @@ function show(g, h){
   const deal = document.getElementById('dealBtn'); deal.hidden = !g.deal; deal.onclick = () => dealSeats(g);
   const seats = document.getElementById('seats'); seats.classList.remove('show'); seats.textContent = '';
   if (g.deal) dealSeats(g);
+  const cl = document.getElementById('chitLink'); cl.hidden = !g.chits; if (g.chits) cl.href = g.chits;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   el.scrollIntoView({behavior:'smooth', block:'nearest'});
 }

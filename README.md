@@ -15,6 +15,17 @@ For **South Small Cards**, every player plays their own card. So the picker deal
 
 The page opens with *Include wind rounds* and *Either* selected.
 
+## Secret chits (Seeta Aur Geeta and Bluff Master)
+
+These two games need paper chits. Instead, use `seeta-chits.html` or `bluff-chits.html`. When the picker lands on either game, it shows a **Draw the secret chits →** button.
+
+- Pass one phone around the table. **East** (the Dominant Wind) picks first, then South, West and North.
+- Tap a face-down tile to see your chit full-screen, then tap **Hide & pass the phone**.
+- Each chit is seen **once only**. Its tile is then locked and shows "Taken by East" (or whichever seat took it).
+- **Seeta Aur Geeta:** 2 × G (Geeta, odd) and 2 × S (Seeta, even).
+- **Bluff Master:** Red, White, Green and Wind gangs.
+- There's no reset button. **Refresh the page** to draw new chits. A refresh in the middle of a draw also starts over, and everyone must redraw.
+
 ## How the picking works
 
 - It picks in two steps: first a **game**, using its weight, then **one hand inside that game**, at random.

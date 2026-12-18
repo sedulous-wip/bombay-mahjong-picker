@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluff Master – Chits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FCF1DC;--dot:#F0DDB5;--paper:#FFFBF1;--ink:#1C1A16;--muted:#55503F;--green:#1D5E4F;--green2:#12594A;--red:#B02E1A;--gold:#E2A33A;--gold2:#F2C46B;--line:#CFC5AE;--sc:#C2185B}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;background:var(--cream);background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.2px);background-size:14px 14px}
+.wrap{max-width:620px;margin:0 auto;padding:12px 14px 10px;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.frame{border:1.5px solid var(--gold);border-radius:14px;padding:18px 18px 22px;position:relative}
+.frame::before{content:'';position:absolute;inset:4px;border:.75px solid var(--red);border-radius:10px;opacity:.5;pointer-events:none}
+.run a{text-transform:none;letter-spacing:0}
+.run{display:flex;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:600;border-bottom:2px solid var(--sc);padding-bottom:6px}
+.run a{color:inherit}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;color:var(--green2);font-size:28px;line-height:1.1;margin:14px 0 2px;border-bottom:3px solid var(--sc);padding-bottom:4px;display:inline-block}
+.sub{margin:6px 0 14px;color:var(--muted);font-style:italic}
+.turn{text-align:center;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:22px;color:var(--green);margin:12px 0;min-height:30px}
+.turn b{color:var(--sc)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+.back{border-radius:10px;border:2px solid var(--ink);cursor:pointer;position:relative;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--green2);background-image:radial-gradient(circle at 1px 1px,#1B6B5A 1px,transparent 1.2px);background-size:10px 10px;box-shadow:0 4px 0 #0b3a30;color:var(--gold2);
+  font:800 clamp(40px,12vw,72px) Fraunces,Georgia,serif;transition:transform .12s}
+.back::after{content:'';position:absolute;inset:5px;border:1.5px solid var(--gold);border-radius:6px;pointer-events:none}
+.back:not(:disabled):hover{transform:translateY(-3px)}
+.back:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.back:disabled{cursor:default;opacity:.45;box-shadow:0 2px 0 #0b3a30}
+.back small{font:600 15px Inter,system-ui,sans-serif;letter-spacing:.04em;margin-top:4px;text-align:center}
+.done{display:none;text-align:center;margin-top:12px;background:var(--paper);border:2px solid var(--sc);border-radius:10px;padding:12px}
+.done.on{display:block}
+.done b{font-family:Fraunces,Georgia,serif;font-size:20px;color:var(--green2)}
+.rules{margin-top:20px;background:var(--paper);border:1.5px solid var(--green);border-radius:8px;padding:10px 12px;font-size:14px}
+.rules h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:16px;color:var(--green);margin:0 0 4px}
+.rules ul{margin:0;padding-left:18px}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0;text-align:center}
+.foot{margin-top:18px;border-top:2px dotted var(--gold);padding-top:8px;font-size:12.5px;color:var(--green);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.foot a{color:inherit}
+/* full-screen private reveal */
+.veil{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(18,89,74,.96)}
+.veil.on{display:flex}
+.chit{width:100%;max-width:360px;background:var(--paper);border:2px solid var(--ink);border-top:12px solid var(--cc,var(--sc));border-radius:14px;padding:20px 18px;text-align:center;box-shadow:0 6px 0 #CDB57E;animation:flip .35s ease-out}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.chit .who{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.chit .big{font:800 72px/1 Fraunces,Georgia,serif;color:var(--cc,var(--sc));margin:10px 0 4px}
+.chit .name{font:800 26px Fraunces,Georgia,serif;color:var(--green2)}
+.chit p{margin:10px 0 0}
+.hide{margin-top:18px;width:100%;padding:12px;font:600 16px Inter,system-ui,sans-serif;color:#FFF8E8;background:var(--red);border:0;border-radius:999px;cursor:pointer;box-shadow:0 2px 0 #7d1f11}
+.hide:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.warn{font-size:12.5px;color:var(--red);margin-top:8px}
+@media (prefers-reduced-motion: reduce){.chit{animation:none}.back{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="run"><span id="title"></span><a href="./">Game picker</a></div>
+  <div class="turn" id="turn" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+  <div class="done" id="done"><b>All chits drawn.</b> Let the game begin!</div>
+  <p class="note">Each chit can be seen once. Refresh the page to draw new chits.</p>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="chitName">
+  <div class="chit" id="chit">
+    <div class="who" id="chitWho"></div>
+    <div class="big" id="chitBig"></div>
+    <div class="name" id="chitName"></div>
+    <p id="chitText"></p>
+    <button class="hide" id="hideBtn" type="button">Hide &amp; pass the phone</button>
+    <p class="warn">Others, look away!</p>
+  </div>
+</div>
+
+<script>
+/* ===== GAME CONFIG (this is the only part that differs between chit pages) ===== */
+const CONFIG = {
+  title: 'Bluff Master',
+  runRight: 'Gang chits · p62',
+  sub: 'Four gangs, four players. Your gang decides your jokers. Your poker face decides the rest.',
+  sectionColour: '#C2185B',
+  foot: 'Madam Mahjong game · Booklet page 62',
+  rulesTitle: 'Quick rules',
+  rules: [
+    'Chows and pungs: 4 melds + 1 pair. 148 tiles; the 4 blanks are zombie tiles.',
+    'All flowers are jokers for everyone, plus the jokers of your gang.',
+    'Every discard goes face down and is declared: truthfully or as a bluff.',
+    'Believe and take, or doubt and pass. 1st shot: warning. 2nd shot: play open, no more bluffing.'
+  ],
+  chits: [
+    {big:'R', name:'Red gang', colour:'#B02E1A', text:'All Red Dragons are your jokers, plus flowers. Keep your gang to yourself!'},
+    {big:'W', name:'White gang', colour:'#2A5DA8', text:'All White Dragons are your jokers, plus flowers. Keep your gang to yourself!'},
+    {big:'G', name:'Green gang', colour:'#1D5E4F', text:'All Green Dragons are your jokers, plus flowers. Keep your gang to yourself!'},
+    {big:'N E W S', name:'Wind gang', colour:'#55503F', text:'One each of North, East, West and South are your jokers, plus flowers. Keep your gang to yourself!'}
+  ]
+};
+/* ===== END CONFIG ===== */
+
+const SEATS = ['East', 'South', 'West', 'North'];   // East is the Dominant Wind and picks first
+
+// Shuffle once per page load. Nothing is saved: refreshing the page draws new chits.
+const deck = CONFIG.chits.slice();
+for (let i = deck.length - 1; i > 0; i--) {
+  const j = (crypto.getRandomValues(new Uint32Array(1))[0]) % (i + 1);
+  [deck[i], deck[j]] = [deck[j], deck[i]];
+}
+let next = 0;            // index into SEATS of the player whose turn it is
+let open = null;         // tile currently showing its chit
+
+document.title = CONFIG.title + ' – Chits';
+document.documentElement.style.setProperty('--sc', CONFIG.sectionColour);
+document.getElementById('title').textContent = CONFIG.title + ' chits';
+
+const grid = document.getElementById('grid');
+deck.forEach((chit, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'back';
+  b.innerHTML = '<span aria-hidden="true">?</span><small></small>';
+  b.setAttribute('aria-label', 'Face-down chit ' + (i + 1));
+  b.addEventListener('click', () => reveal(b, chit));
+  grid.append(b);
+});
+
+function setTurn(){
+  const t = document.getElementById('turn');
+  if (next >= SEATS.length) { t.textContent = ''; document.getElementById('done').classList.add('on'); return; }
+  t.innerHTML = '';
+  const w = document.createElement('b'); w.textContent = SEATS[next];
+  t.append(w, ', pick a tile');
+}
+
+function reveal(btn, chit){
+  if (btn.disabled || open || next >= SEATS.length) return;
+  const seat = SEATS[next];
+  // Lock the tile straight away: each chit is seen once, by one player
+  btn.disabled = true;
+  btn.querySelector('small').textContent = 'Taken by ' + seat;
+  btn.setAttribute('aria-label', 'Chit taken by ' + seat);
+  open = btn;
+  const card = document.getElementById('chit');
+  card.style.setProperty('--cc', chit.colour);
+  document.getElementById('chitWho').textContent = seat + "'s chit";
+  document.getElementById('chitBig').textContent = chit.big;
+  document.getElementById('chitName').textContent = chit.name;
+  document.getElementById('chitText').textContent = chit.text;
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  document.getElementById('veil').classList.add('on');
+  document.getElementById('hideBtn').focus();
+}
+
+document.getElementById('hideBtn').addEventListener('click', () => {
+  // Wipe the chit from the screen so the next player can't see it
+  document.getElementById('veil').classList.remove('on');
+  ['chitWho','chitBig','chitName','chitText'].forEach(id => document.getElementById(id).textContent = '');
+  open = null; next++;
+  setTurn();
+});
+
+setTurn();
+</script>
+</body>
+</html>
